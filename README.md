@@ -1,6 +1,17 @@
+<div align="center">
+
 # Used Car Price Prediction - ML Pipeline
 
-**Academic Project** | **Machine Learning Course** | **Semester 9**
+**Predict used car prices with an honest, leakage-free machine learning pipeline**
+
+<img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python">
+<img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-1.x-F7931E?style=flat-square">
+<img alt="R-squared" src="https://img.shields.io/badge/R%C2%B2-0.84%20(CV)-2CA02C?style=flat-square">
+<img alt="License" src="https://img.shields.io/badge/license-MIT-4CCC93?style=flat-square">
+
+**Academic Project** | **Machine Learning Course** | **Semester 9** | **Version 2.1 (Leakage-Free)**
+
+</div>
 
 ---
 
@@ -34,8 +45,8 @@ This project implements a **methodologically rigorous machine learning pipeline*
 
 ## 2. Dataset Description
 
-**Source**: `data/used_cars.csv`  
-**Size**: 4,009 used cars (3,765 after outlier removal)  
+**Source**: `data/used_cars.csv`
+**Size**: 4,009 used cars (3,765 after outlier removal)
 **Features**: 12 columns (9 features + 3 metadata)
 
 ### Column Definitions
@@ -126,7 +137,7 @@ df['price'] = df['price'].str.replace('$', '').str.replace(',', '')
 df['price'] = pd.to_numeric(df['price'], errors='coerce')
 df = df.dropna(subset=['price'])
 ```
-**Why**: Prices stored as strings ("$25,500"). Converting to numeric enables mathematical operations.  
+**Why**: Prices stored as strings ("$25,500"). Converting to numeric enables mathematical operations.
 **Problem Prevented**: Type errors during model training.
 
 ### Step 2: Mileage Cleaning
@@ -134,7 +145,7 @@ df = df.dropna(subset=['price'])
 df['milage'] = df['milage'].str.replace(' mi.', '').str.replace(',', '')
 df['milage'] = pd.to_numeric(df['milage'], errors='coerce')
 ```
-**Why**: Same string format issue as price.  
+**Why**: Same string format issue as price.
 **Problem Prevented**: Cannot compute numerical features like mileage_per_year with strings.
 
 ### Step 3: Missing Value Imputation
@@ -142,7 +153,7 @@ df['milage'] = pd.to_numeric(df['milage'], errors='coerce')
 - `accident`: Fill with "Unknown" (conservative assumption)
 - `clean_title`: Fill with "Unknown" (don't assume clean)
 
-**Why**: Dropping missing values loses data. Imputation preserves samples.  
+**Why**: Dropping missing values loses data. Imputation preserves samples.
 **Problem Prevented**: Reduced dataset size, potential bias.
 
 ### Step 4: Outlier Removal (IQR Method)
@@ -152,7 +163,7 @@ IQR = Q3 - Q1
 outliers = (price < Q1 - 1.5*IQR) | (price > Q3 + 1.5*IQR)
 df = df[~outliers]  # Removed 244 cars
 ```
-**Why**: Extreme prices (e.g., $350k Lamborghini) skew model predictions.  
+**Why**: Extreme prices (e.g., $350k Lamborghini) skew model predictions.
 **Problem Prevented**: Poor predictions for typical cars dominated by luxury outliers.
 
 ---
@@ -161,24 +172,24 @@ df = df[~outliers]  # Removed 244 cars
 
 ### 1. `car_age` = 2024 - model_year
 
-**Why Created**: Age captures depreciation better than absolute year.  
-**Information**: Older cars lose value exponentially.  
+**Why Created**: Age captures depreciation better than absolute year.
+**Information**: Older cars lose value exponentially.
 **Improvement**: Creates monotonic relationship with price (older → cheaper).
 
 **Example**: A 2020 car (age 4) vs 2015 car (age 9) has twice the depreciation window.
 
 ### 2. `mileage_per_year` = milage / (car_age + 1)
 
-**Why Created**: Separates usage patterns (highway vs city driving).  
-**Information**: High ratio = heavy use = lower value. Low ratio = garage-kept = higher value.  
+**Why Created**: Separates usage patterns (highway vs city driving).
+**Information**: High ratio = heavy use = lower value. Low ratio = garage-kept = higher value.
 **Improvement**: Two cars with 60k miles but different ages have vastly different wear.
 
 **Example**: 60k miles in 5 years (12k/yr) is normal. 60k in 2 years (30k/yr) is excessive.
 
 ### 3. `engine_hp` (extracted via regex)
 
-**Why Created**: Horsepower is a major price determinant.  
-**Information**: Performance metric directly correlates with price.  
+**Why Created**: Horsepower is a major price determinant.
+**Information**: Performance metric directly correlates with price.
 **Improvement**: Converts text ("300.0HP 3.7L V6") to quantitative feature (300).
 
 **Extraction Logic**:
@@ -188,14 +199,14 @@ re.search(r'(\d+\.?\d*)HP', engine_str)  # Finds "300.0" from "300.0HP"
 
 ### 4. `engine_displacement` (liters)
 
-**Why Created**: Engine size indicates power and class.  
-**Information**: Larger engines = more power, premium, higher fuel costs.  
+**Why Created**: Engine size indicates power and class.
+**Information**: Larger engines = more power, premium, higher fuel costs.
 **Improvement**: Complements HP (turbocharged engines have low displacement, high HP).
 
 ### 5. `brand_category` {luxury, mid, economy}
 
-**Why Created**: Reduces brand cardinality from 45 → 3 categories.  
-**Information**: Market segment positioning (luxury commands premium).  
+**Why Created**: Reduces brand cardinality from 45 → 3 categories.
+**Information**: Market segment positioning (luxury commands premium).
 **Improvement**: Captures brand prestige without overfitting to rare brands.
 
 **Categorization**:
@@ -205,20 +216,20 @@ re.search(r'(\d+\.?\d*)HP', engine_str)  # Finds "300.0" from "300.0HP"
 
 ### 6. `log_price` (target transformation)
 
-**Why Created**: Prices are right-skewed (few high-priced cars).  
-**Information**: Log transformation normalizes distribution.  
+**Why Created**: Prices are right-skewed (few high-priced cars).
+**Information**: Log transformation normalizes distribution.
 **Improvement**: Linear models perform better on log scale. Prevents high-price domination.
 
 ### 7. `log_milage`
 
-**Why Created**: Mileage is right-skewed (few very high-mileage cars).  
-**Information**: 200k miles is not "twice as bad" as 100k miles.  
+**Why Created**: Mileage is right-skewed (few very high-mileage cars).
+**Information**: 200k miles is not "twice as bad" as 100k miles.
 **Improvement**: Diminishing returns on mileage impact (log captures this).
 
 ### 8. `price_per_mile` = price / (milage + 1)
 
-**Why Created**: Value efficiency metric.  
-**Information**: Luxury cars have higher ratio (less depreciation per mile).  
+**Why Created**: Value efficiency metric.
+**Information**: Luxury cars have higher ratio (less depreciation per mile).
 **Improvement**: Interaction feature capturing brand-mileage relationship.
 
 ---
@@ -260,7 +271,7 @@ df['brand_freq'] = df['brand'].map(brand_freq)
 X_train, X_test = train_test_split(df)  # LEAKAGE!
 ```
 
-**Problem**: Model sees test set distribution during training.  
+**Problem**: Model sees test set distribution during training.
 **Effect**: Cross-validation scores artificially inflated (~0.97 R²).
 
 ### How FrequencyEncoder Prevents Leakage
@@ -274,7 +285,7 @@ class FrequencyEncoder(BaseEstimator, TransformerMixin):
             freq_map = X_train[col].value_counts(normalize=True).to_dict()
             self.frequency_maps_[col] = freq_map
         return self
-    
+
     def transform(self, X):
         # Apply learned frequencies (unseen → 0)
         for col in self.columns:
@@ -306,6 +317,16 @@ class FrequencyEncoder(BaseEstimator, TransformerMixin):
 4. **Clean Code**: Encapsulates preprocessing + model
 
 ### Pipeline Architecture
+
+```mermaid
+flowchart LR
+    A[Raw CSV<br/>used_cars.csv] --> B[Cleaning<br/>strings to numeric, NaN imputation]
+    B --> C[Feature Engineering<br/>car_age, mileage_per_year, engine_hp, ...]
+    C --> D[Custom FrequencyEncoder<br/>leakage-free encoding]
+    D --> E[StandardScaler +<br/>OneHotEncoder]
+    E --> F[Random Forest<br/>GridSearchCV]
+    F --> G[final_model.pkl<br/>+ feature_config.pkl]
+```
 
 ```
 Input DataFrame (X)
@@ -358,48 +379,48 @@ Linear models (Ridge, Lasso) are **scale-sensitive**:
 
 ### 1. Baseline (DummyRegressor)
 
-**Purpose**: Establishes minimum performance bar.  
-**Assumption**: Always predicts mean price (no learning).  
-**Good At**: Nothing (R² ≈ 0).  
-**Limitation**: No predictive power.  
+**Purpose**: Establishes minimum performance bar.
+**Assumption**: Always predicts mean price (no learning).
+**Good At**: Nothing (R² ≈ 0).
+**Limitation**: No predictive power.
 **Result**: CV R² = -0.0003 (worse than random)
 
 ### 2. Ridge Regression (L2 Regularization)
 
-**Purpose**: Linear regression with penalty on large coefficients.  
-**Assumption**: Linear relationship between features and log(price).  
-**Good At**: Interpretability, handling multicollinearity.  
-**Limitation**: Cannot capture non-linear patterns.  
+**Purpose**: Linear regression with penalty on large coefficients.
+**Assumption**: Linear relationship between features and log(price).
+**Good At**: Interpretability, handling multicollinearity.
+**Limitation**: Cannot capture non-linear patterns.
 **Result**: CV R² = 0.7611 ± 0.0142 (underfits)
 
 **Best α**: 1.0 (moderate regularization)
 
 ### 3. Lasso Regression (L1 Regularization)
 
-**Purpose**: Linear regression with feature selection (drives some coefficients to zero).  
-**Assumption**: Only subset of features matter.  
-**Good At**: Automatic feature elimination, sparse solutions.  
-**Limitation**: Similar to Ridge, linear only.  
+**Purpose**: Linear regression with feature selection (drives some coefficients to zero).
+**Assumption**: Only subset of features matter.
+**Good At**: Automatic feature elimination, sparse solutions.
+**Limitation**: Similar to Ridge, linear only.
 **Result**: CV R² = 0.7611 ± 0.0143 (nearly identical to Ridge)
 
 **Best α**: 0.0001 (minimal regularization)
 
 ### 4. ElasticNet (L1 + L2 Mix)
 
-**Purpose**: Combines Ridge and Lasso penalties.  
-**Assumption**: Balance between feature selection and coefficient shrinkage.  
-**Good At**: Handling correlated features better than Lasso alone.  
-**Limitation**: Still linear.  
+**Purpose**: Combines Ridge and Lasso penalties.
+**Assumption**: Balance between feature selection and coefficient shrinkage.
+**Good At**: Handling correlated features better than Lasso alone.
+**Limitation**: Still linear.
 **Result**: CV R² = 0.7600 ± 0.0144 (slightly worse)
 
 **Best Parameters**: α=0.001, l1_ratio=0.3
 
 ### 5. Decision Tree ⭐
 
-**Purpose**: Non-linear model using hierarchical decision rules.  
-**Assumption**: Price depends on sequential if-then rules.  
-**Good At**: Capturing interactions (age × mileage), non-linearity.  
-**Limitation**: Can overfit if too deep.  
+**Purpose**: Non-linear model using hierarchical decision rules.
+**Assumption**: Price depends on sequential if-then rules.
+**Good At**: Capturing interactions (age × mileage), non-linearity.
+**Limitation**: Can overfit if too deep.
 **Result**: CV R² = 0.8412 ± 0.0089 (**Best performer**)
 
 **Best Parameters**: max_depth=15, min_samples_split=2
@@ -408,10 +429,10 @@ Linear models (Ridge, Lasso) are **scale-sensitive**:
 
 ### 6. Random Forest
 
-**Purpose**: Ensemble of decision trees (averages predictions).  
-**Assumption**: Wisdom of crowds improves generalization.  
-**Good At**: Robustness, reducing overfitting vs single tree.  
-**Limitation**: "Black box", computationally expensive.  
+**Purpose**: Ensemble of decision trees (averages predictions).
+**Assumption**: Wisdom of crowds improves generalization.
+**Good At**: Robustness, reducing overfitting vs single tree.
+**Limitation**: "Black box", computationally expensive.
 **Result**: CV R² = 0.8401 ± 0.0087 (nearly tied with Decision Tree)
 
 **Best Parameters**: n_estimators=200, max_depth=None, max_features='sqrt'
@@ -454,7 +475,7 @@ After hyperparameter tuning via CV, we need **truly unseen data**:
 
 ### Why R² ≈ 0.84 is Realistic and Preferable
 
-**Original (with leakage)**: R² ≈ 0.97  
+**Original (with leakage)**: R² ≈ 0.97
 **Fixed (honest)**: R² ≈ 0.84
 
 **Why the drop is GOOD**:
@@ -505,6 +526,10 @@ After hyperparameter tuning via CV, we need **truly unseen data**:
 ### Residual Analysis
 
 **4-Panel Diagnostic Plot** (`results/residual_analysis.png`):
+
+<p align="center">
+  <img src="results/residual_analysis.png" width="700" alt="4-panel residual diagnostic plots: residuals vs predicted, residual distribution, Q-Q plot, and scale-location">
+</p>
 
 1. **Residuals vs Predicted**: Randomly scattered around zero (✓)
    - Pattern = bad (heteroscedasticity)
@@ -618,7 +643,7 @@ python src/train_model.py
 - Best model comparison table
 - Test set metrics
 - Saved files:
-  - `../models/final_model.pkl` (54.7 MB)
+  - `../models/final_model.pkl` (~960 KB)
   - `../models/feature_config.pkl` (595 bytes)
   - `../results/residual_analysis.png` (305 KB)
 
@@ -829,5 +854,5 @@ For questions about methodology or implementation details, please contact the pr
 
 ---
 
-**Last Updated**: February 3, 2026  
+**Last Updated**: February 3, 2026
 **Version**: 2.1 (Leakage-Free Implementation)
